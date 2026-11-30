@@ -7,8 +7,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.cursoradapter.widget.SimpleCursorAdapter
+import com.example.usandosqlite.adapter.ElementoListaAdapter
 import com.example.usandosqlite.database.DatabaseHandler
 import com.example.usandosqlite.databinding.ActivityListarBinding
+import com.example.usandosqlite.entity.Cadastro
 
 class ListarActivity : AppCompatActivity() {
     private lateinit var binding: ActivityListarBinding
@@ -33,18 +35,11 @@ class ListarActivity : AppCompatActivity() {
     }
 
     private fun montarListaIncial() {
-        val registros = banco.listarCursor()
-        val adapter= SimpleCursorAdapter(
-            this,
-            android.R.layout.simple_list_item_2,
-            registros,
-            arrayOf( "nome", "telefone"),
-            intArrayOf(android.R.id.text1, android.R.id.text2),
-//            arrayOf("telefone"),
-//            intArrayOf(android.R.id.text1),
-            0
+        val registros: MutableList<Cadastro> = banco.listar()
 
-        )
+        val adapter = ElementoListaAdapter(this, registros)
+
         binding.lvCadastro.adapter = adapter
+
     }
 }
