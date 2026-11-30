@@ -1,6 +1,7 @@
 package com.example.usandosqlite
 
 import android.content.ContentValues
+import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -77,9 +78,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun btExcluirOnClick() {
-        banco.excluir(binding.etCod.toString().toInt())
-
-        Toast.makeText(this, "Sucesso", Toast.LENGTH_SHORT).show()
+        val codStr = binding.etCod.text.toString()
+        if (codStr.isNotEmpty()) {
+            banco.excluir(codStr.toInt())
+            Toast.makeText(this, "Sucesso", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Informe o código", Toast.LENGTH_SHORT).show()
+        }
     }
 
     fun btPesquisarOnClick() {
@@ -94,22 +99,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun btListarOnClick() {
-        val registros = banco.listar()
-
-        val saida = StringBuilder()
-
-        registros.forEach { cadastro ->
-            saida.append(cadastro.nome)
-            saida.append(" - ")
-            saida.append(cadastro.telefone)
-            saida.append("\n")
-        }
-        Toast.makeText(
-            this,
-            saida.toString(),
-            Toast.LENGTH_SHORT
-        )
-            .show()
+       //chamando a tela ListarActivity
+        val intent = Intent(this, ListarActivity::class.java)
+        startActivity(intent)
+//
     }
 
     companion object {
