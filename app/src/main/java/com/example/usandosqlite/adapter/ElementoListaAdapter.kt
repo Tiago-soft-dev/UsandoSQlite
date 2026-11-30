@@ -42,6 +42,13 @@ class ElementoListaAdapter(val context: Context, val registros: MutableList<Cada
         tvNomeElementoLista.text = registros.get(position).nome
         tvTelefoneElementoLista.text = registros.get(position).telefone
 
+        if (position % 2 == 0) {
+            ivIconeElementoLista.setImageResource(android.R.drawable.star_big_on)
+        } else {
+            ivIconeElementoLista.setImageResource(android.R.drawable.star_big_off)
+
+        }
+
         return v
     }
 }
