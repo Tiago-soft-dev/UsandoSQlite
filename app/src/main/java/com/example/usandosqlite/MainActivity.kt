@@ -5,8 +5,10 @@ import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -50,14 +52,14 @@ class MainActivity : AppCompatActivity() {
         // DatabaseHandler.getInstance -> Obtém a instância única (Singleton) do gerenciador do banco de dados
         banco = DatabaseHandler.getInstance(this)
 
-        binding.etCod.setText(intent.getIntExtra("cod", 0 ).toString())
+        binding.etCod.setText(intent.getIntExtra("cod", 0).toString())
         binding.etNome.setText(intent.getStringExtra("nome"))
         binding.etTelefone.setText(intent.getStringExtra("telefone"))
 
         // setOnClickListener -> Adiciona um ouvinte de cliques ao botão de inclusão
-        binding.btIncluir.setOnClickListener {
-            btIncluirOnClick()
-        }
+//        binding.btIncluir.setOnClickListener {
+//            btIncluirOnClick()
+//        }
 
         // setOnClickListener -> Adiciona um ouvinte de cliques ao botão de alteração
         binding.btAlterar.setOnClickListener {
@@ -75,9 +77,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         // setOnClickListener -> Adiciona um ouvinte de cliques ao botão de listagem
-        binding.btListar.setOnClickListener {
-            btListarOnClick()
-        }
+//        binding.btListar.setOnClickListener {
+//            btListarOnClick()
+//        }
     }
 
     // Função personalizada chamada ao clicar no botão de incluir
@@ -99,7 +101,7 @@ class MainActivity : AppCompatActivity() {
     // Função personalizada chamada ao clicar no botão de alterar
     fun btAlterarOnClick() {
         // Cria um objeto Cadastro recuperando o ID digitado e convertendo para inteiro (.toInt())
-        val cadastro = Cadastro (
+        val cadastro = Cadastro(
             id = binding.etCod.text.toString().toInt(),
             nome = binding.etNome.text.toString(),
             telefone = binding.etTelefone.text.toString()
@@ -109,6 +111,10 @@ class MainActivity : AppCompatActivity() {
         banco.alterar(cadastro)
 
         Toast.makeText(this, "Sucesso", Toast.LENGTH_SHORT).show()
+
+        val intent = Intent(this, ListarActivity::class.java)
+        startActivity(intent)
+//        finish()
     }
 
     // Função personalizada chamada ao clicar no botão de excluir
@@ -129,17 +135,29 @@ class MainActivity : AppCompatActivity() {
 
     // Função personalizada chamada ao clicar no botão de pesquisar
     fun btPesquisarOnClick() {
-        // Realiza a pesquisa no banco buscando pelo ID convertido para inteiro
-        val cadastro = banco.pesquisar(binding.etCod.text.toString().toInt())
 
-        // if/else -> Estrutura condicional para verificar se o objeto retornado não é nulo
-        if (cadastro != null) {
-            // Preenche os campos de texto da tela com os dados encontrados no banco
-            binding.etNome.setText(cadastro.nome)
-            binding.etTelefone.setText(cadastro.telefone)
-        } else {
-            Toast.makeText(this, "Registro não encontrado", Toast.LENGTH_SHORT).show()
-        }
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Digite o código para pesquisar")
+        val etCodPesquisa = EditText(this)
+        builder.setView(etCodPesquisa)
+        builder.setCancelable(false)
+        builder.setNegativeButton("fechar", null)
+        builder.setPositiveButton("Pesquisar", { dialog, which ->
+            // Realiza a pesquisa no banco buscando pelo ID convertido para inteiro
+            val cadastro = banco.pesquisar(etCodPesquisa.text.toString().toInt())
+
+            // if/else -> Estrutura condicional para verificar se o objeto retornado não é nulo
+            if (cadastro != null) {
+                // Preenche os campos de texto da tela com os dados encontrados no banco
+                binding.etCod.setText(etCodPesquisa.text.toString())
+                binding.etNome.setText(cadastro.nome)
+                binding.etTelefone.setText(cadastro.telefone)
+            } else {
+                Toast.makeText(this, "Registro não encontrado", Toast.LENGTH_SHORT).show()
+            }
+        })
+        builder.show()
+
     }
 
     // Função personalizada chamada ao clicar no botão de listar

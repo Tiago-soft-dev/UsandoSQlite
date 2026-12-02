@@ -1,5 +1,6 @@
 package com.example.usandosqlite
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import androidx.activity.enableEdgeToEdge
@@ -44,6 +45,32 @@ class ListarActivity : AppCompatActivity() {
 
         // DatabaseHandler.getInstance -> Obtém a instância Singleton do banco de dados
         banco = DatabaseHandler.getInstance(this)
+
+        binding.fabIncluir.setOnClickListener {
+            val intent = Intent(this, MainActivity::class.java)
+            startActivity(intent)
+        }
+
+        // Configura o ouvinte de digitação para a SearchView
+        binding.svPesquisa.setOnQueryTextListener(object : android.widget.SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return false
+            }
+
+            // A cada caractere digitado ou apagado, o método abaixo é acionado
+            override fun onQueryTextChange(newText: String?): Boolean {
+                val textoBusca = newText ?: ""
+                
+                // Faz a pesquisa no banco de dados passando o termo de busca atual
+                val registrosFiltrados = banco.search(textoBusca)
+                
+                // Cria um novo adapter com a lista filtrada e substitui no ListView
+                val adapter = ElementoListaAdapter(this@ListarActivity, registrosFiltrados)
+                binding.lvCadastro.adapter = adapter
+                
+                return true
+            }
+        })
 
         // Chama a função para carregar e exibir a lista inicial de registros
         montarListaIncial()

@@ -140,6 +140,37 @@ class DatabaseHandler(context: Context) :
         return registros
     }
 
+    // Função para pesquisar cadastros pelo nome usando a cláusula LIKE
+    fun search(nome: String): MutableList<Cadastro> {
+        val banco = this.readableDatabase
+        
+        // Realiza a consulta SQL onde a coluna 'nome' contém o texto digitado
+        val cursor = banco.query(
+            TABLE_NAME,
+            null,
+            "nome LIKE ?",
+            arrayOf("%$nome%"),
+            null,
+            null,
+            null
+        )
+        
+        val registros: MutableList<Cadastro> = mutableListOf()
+        
+        // Percorre o cursor e adiciona os resultados à lista
+        while (cursor.moveToNext()) {
+            val cadastro = Cadastro(
+                cursor.getInt(ID),
+                cursor.getString(NOME),
+                cursor.getString(TELEFONE)
+            )
+            registros.add(cadastro)
+        }
+        
+        cursor.close() // Fecha o cursor para liberar memória
+        return registros
+    }
+
     // companion object -> Permite criar membros estáticos (padrão Singleton para garantir uma única instância do banco)
     companion object {
         private const val ID = 0
